@@ -69,3 +69,5 @@ Examples:
 The script prints an actionable error and returns you to your original branch. Relay the error to the user rather than retrying with `--skipBranchValidation` or `--skipVersionCheck`. Those flags exist for humans recovering from a broken release.
 
 If a workflow's publish step fails with `ENEEDAUTH`, or with a 404 from the OIDC token exchange, the npm trusted publisher for that workflow is missing or expired. Only the user can fix it, on npmjs.com under the package's Trusted publishing settings. Don't suggest `npm login` or an npm token.
+
+If a `Release` run fails after its publish job succeeded, tell the user to use **Re-run failed jobs** on that run. **Re-run all jobs** or a new run skips everything because the version is already on npm. The manual steps are in `PUBLISHING.md` under "If a Release Fails After Publishing".
