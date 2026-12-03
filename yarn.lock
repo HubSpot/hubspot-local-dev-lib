@@ -239,9 +239,9 @@
     levn "^0.4.1"
 
 "@hubspot/npm-scripts@^0.4.0":
-  version "0.4.0"
-  resolved "https://registry.yarnpkg.com/@hubspot/npm-scripts/-/npm-scripts-0.4.0.tgz#55d7f07a8342560cd38a9799747bd9a86b575433"
-  integrity sha512-XMN1G8OxaN7IGyVCwPU/e2lZJ42FJao34C8gkASzYGZKyboiFOg2yahIbrVUqMzbofRcAEAnbRWBCxksf2auBw==
+  version "0.4.1"
+  resolved "https://registry.yarnpkg.com/@hubspot/npm-scripts/-/npm-scripts-0.4.1.tgz#d8a24f899a2340a2b63de375caf098e58b8d03d4"
+  integrity sha512-u4EYJoqV7a76JGPaycB2ugHC6nkq8jqEYu2D2noP33FbUSfX4dY6NnPDkrdrfkJ29KuXzUPK00TGEl6UMRK8Lg==
   dependencies:
     "@inquirer/prompts" "^7.8.6"
     chalk "^5.6.2"
