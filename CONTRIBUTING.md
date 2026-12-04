@@ -1,6 +1,6 @@
 ## Contributing
 
-To contribute, fork this repository and create a new branch. Then create a PR. For more detailed instructions, see this [link](https://www.dataschool.io/how-to-contribute-on-github/).
+To contribute, create a new branch and open a PR against `main`. If you don't have write access to this repository, fork it first. For more detailed instructions, see this [link](https://www.dataschool.io/how-to-contribute-on-github/).
 
 #### Install the dependencies
 
@@ -13,6 +13,20 @@ yarn install
 ```bash
 yarn build
 ```
+
+#### Validate your changes
+
+Before opening a PR, run:
+
+```bash
+yarn prettier:write
+yarn build
+yarn lint
+yarn test
+yarn circular-deps
+```
+
+To run specific tests, use `yarn test <path>`. To run the tests in watch mode, use `yarn test:watch`.
 
 #### Testing with the HubSpot CLI
 
@@ -40,7 +54,7 @@ Publish an experimental version to NPM from your branch:
 
 ## Merging
 
-To merge, either create, or have a maintainer create a blank branch, and set your PRs base branch to the blank branch. Merge your PR into the blank branch, and ensure that it passes the build. Then merge the new branch into main.
+PRs are squash-merged into `main`. For stacked PRs, merge parent branch updates into the child branch instead of rebasing.
 
 ## Documentation
 
