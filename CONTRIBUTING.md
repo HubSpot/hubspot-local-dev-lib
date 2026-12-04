@@ -42,7 +42,7 @@ Use [yarn link](https://classic.yarnpkg.com/lang/en/docs/cli/link/) to symlink y
 To stop using your local local-dev-lib:
 
 1. Run `yarn unlink` in the local-dev-lib root.
-2. Run `yarn install --force` in the hubspot-cli-private root to restore the published version.
+2. Run `yarn install --force` in the hubspot-cli root to restore the published version.
 
 ##### Option 2: Experimental NPM release (for testing in CI or sharing with others)
 
