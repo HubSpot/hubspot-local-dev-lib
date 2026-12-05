@@ -110,6 +110,7 @@ jobs:
           name: package
           path: '*.tgz'
           if-no-files-found: error
+          overwrite: true
 
   publish:
     needs: [version, build]
@@ -128,7 +129,7 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       # Trusted publishing (OIDC) requires npm >= 11.5.1
-      - run: npm install -g npm@11.21.0
+      - run: npm install -g npm@11.21.0 --ignore-scripts
 
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
@@ -148,7 +149,22 @@ jobs:
       # --ignore-scripts so lifecycle scripts from branch code don't run with
       # publish credentials.
       - name: Publish to npm
-        run: npm publish ./*.tgz --tag experimental --ignore-scripts --provenance
+        run: |
+          TARBALL=$(ls ./*.tgz)
+          LOCAL_INTEGRITY=$(node -e 'const c=require("crypto");console.log("sha512-"+c.createHash("sha512").update(require("fs").readFileSync(process.argv[1])).digest("base64"))' "$TARBALL")
+          STATUS=$(curl -s -o published.json -w '%{http_code}' "https://registry.npmjs.org/$PACKAGE_NAME/$VERSION")
+          if [ "$STATUS" = "200" ]; then
+            if [ "$(node -p 'require("./published.json").dist.integrity')" != "$LOCAL_INTEGRITY" ]; then
+              echo "::error::$PACKAGE_NAME@$VERSION is already published with different contents"
+              exit 1
+            fi
+            echo "$PACKAGE_NAME@$VERSION is already published from this tarball, skipping npm publish"
+          elif [ "$STATUS" = "404" ]; then
+            npm publish "$TARBALL" --tag experimental --ignore-scripts --provenance
+          else
+            echo "::error::Couldn't check whether $PACKAGE_NAME@$VERSION is published (HTTP $STATUS)"
+            exit 1
+          fi
 
       - name: Record version
         run: |
@@ -159,3 +175,4 @@ jobs:
         with:
           name: experimental-version
           path: version.txt
+          overwrite: true

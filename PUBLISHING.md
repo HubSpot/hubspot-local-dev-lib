@@ -41,6 +41,25 @@ yarn release -v patch -d
 2. The `Release` workflow builds the PR, runs the tests, and runs `npm publish --dry-run`.
 3. Merge the PR. The `Release` workflow publishes the version and tags the merge commit. For `latest`, it also creates a GitHub release and moves the `next` tag to the new version.
 
+The jobs that can publish don't run `yarn install`. A build job without publish rights installs, builds, tests, and packs the tarball. The publish job only runs `npm publish` on that tarball with `--ignore-scripts`. Keep it that way: those jobs can get an npm token through OIDC, and a compromised dependency's install script could use it to publish any version or move dist-tags.
+
+### If a Release Fails After Publishing
+
+Tagging the merge commit, creating the GitHub release, and moving the `next` tag run in their own jobs after the publish job. If one of them fails, open the run and use **Re-run failed jobs**. The publish step skips when npm already has the same tarball, and the tag and GitHub release steps skip what already exists. **Re-run all jobs** and new runs don't help, because the check job sees the version on npm and skips everything.
+
+If the run can't be re-run, finish the release by hand from the merge commit:
+
+```bash
+git tag v<version> <merge commit sha>
+git push origin v<version>
+
+# latest releases only
+gh release create v<version> --generate-notes --latest
+npm dist-tag add @hubspot/local-dev-lib@<version> next
+```
+
+`npm dist-tag add` needs an npm login with publish access to the package.
+
 ## Experimental Releases
 
 Use experimental releases to test changes before merging, or to share in-progress work with the CLI team for CI validation.

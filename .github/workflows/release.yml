@@ -29,6 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       should-publish: ${{ steps.check.outputs.should-publish }}
+      package-name: ${{ steps.check.outputs.package-name }}
       version: ${{ steps.check.outputs.version }}
       tag: ${{ steps.check.outputs.tag }}
       registry: ${{ steps.check.outputs.registry }}
@@ -69,20 +70,20 @@ jobs:
           echo "Publishing $PACKAGE_NAME@$VERSION to $TAG"
           {
             echo "should-publish=true"
+            echo "package-name=$PACKAGE_NAME"
             echo "version=$VERSION"
             echo "tag=$TAG"
             echo "registry=$REGISTRY"
           } >> "$GITHUB_OUTPUT"
 
-  dry-run:
+  build:
     needs: check
-    if: github.event_name == 'pull_request' && needs.check.outputs.should-publish == 'true'
+    if: needs.check.outputs.should-publish == 'true'
     runs-on: ubuntu-latest
-    env:
-      TAG: ${{ needs.check.outputs.tag }}
-      REGISTRY: ${{ needs.check.outputs.registry }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -92,61 +93,150 @@ jobs:
       - run: yarn build
       - run: yarn test
 
-      - name: Publish dry run
+      - name: Pack
         working-directory: dist
-        run: npm publish --tag "$TAG" --registry "$REGISTRY" --dry-run
+        run: npm pack --pack-destination ..
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: package
+          path: '*.tgz'
+          if-no-files-found: error
+          overwrite: true
+
+  dry-run:
+    needs: [check, build]
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.check.outputs.tag }}
+      REGISTRY: ${{ needs.check.outputs.registry }}
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.x
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: package
+
+      - name: Publish dry run
+        run: npm publish ./*.tgz --tag "$TAG" --registry "$REGISTRY" --ignore-scripts --dry-run
 
   publish:
-    needs: check
-    if: github.event_name != 'pull_request' && needs.check.outputs.should-publish == 'true'
+    needs: [check, build]
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment: npm-publish
     permissions:
-      contents: write
+      contents: read
       id-token: write
     env:
+      PACKAGE_NAME: ${{ needs.check.outputs.package-name }}
       VERSION: ${{ needs.check.outputs.version }}
       TAG: ${{ needs.check.outputs.tag }}
       REGISTRY: ${{ needs.check.outputs.registry }}
-      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22.x
           registry-url: ${{ needs.check.outputs.registry }}
 
       # Trusted publishing (OIDC) for dist-tags requires npm >= 11.21.0
-      - run: npm install -g npm@11.21.0
+      - run: npm install -g npm@11.21.0 --ignore-scripts
 
-      - run: yarn install --frozen-lockfile
-      - run: yarn build
-      - run: yarn test
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: package
+
+      - name: Verify package contents
+        run: |
+          TARBALL=$(ls ./*.tgz)
+          MANIFEST=$(tar -xOzf "$TARBALL" package/package.json)
+          NAME=$(echo "$MANIFEST" | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).name')
+          PACKED_VERSION=$(echo "$MANIFEST" | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')
+          if [ "$NAME" != "$PACKAGE_NAME" ] || [ "$PACKED_VERSION" != "$VERSION" ]; then
+            echo "::error::Expected $PACKAGE_NAME@$VERSION but the tarball contains $NAME@$PACKED_VERSION"
+            exit 1
+          fi
 
       - name: Publish to npm
-        working-directory: dist
-        run: npm publish --tag "$TAG" --registry "$REGISTRY" --provenance
-
-      - name: Tag release commit
         run: |
-          git tag "v$VERSION"
-          git push origin "v$VERSION"
+          TARBALL=$(ls ./*.tgz)
+          LOCAL_INTEGRITY=$(node -e 'const c=require("crypto");console.log("sha512-"+c.createHash("sha512").update(require("fs").readFileSync(process.argv[1])).digest("base64"))' "$TARBALL")
+          STATUS=$(curl -s -o published.json -w '%{http_code}' "${REGISTRY%/}/$PACKAGE_NAME/$VERSION")
+          if [ "$STATUS" = "200" ]; then
+            if [ "$(node -p 'require("./published.json").dist.integrity')" != "$LOCAL_INTEGRITY" ]; then
+              echo "::error::$PACKAGE_NAME@$VERSION is already published with different contents"
+              exit 1
+            fi
+            echo "$PACKAGE_NAME@$VERSION is already published from this tarball, skipping npm publish"
+          elif [ "$STATUS" = "404" ]; then
+            npm publish "$TARBALL" --tag "$TAG" --registry "$REGISTRY" --ignore-scripts --provenance
+          else
+            echo "::error::Couldn't check whether $PACKAGE_NAME@$VERSION is published (HTTP $STATUS)"
+            exit 1
+          fi
+          echo "Published \`$PACKAGE_NAME@$VERSION\` on the \`$TAG\` tag: https://www.npmjs.com/package/$PACKAGE_NAME?activeTab=versions" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Create GitHub release
-        if: needs.check.outputs.tag == 'latest'
-        run: gh release create "v$VERSION" --generate-notes --latest
+  dist-tags:
+    needs: [check, publish]
+    if: needs.check.outputs.tag == 'latest'
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PACKAGE_NAME: ${{ needs.check.outputs.package-name }}
+      VERSION: ${{ needs.check.outputs.version }}
+      REGISTRY: ${{ needs.check.outputs.registry }}
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.x
+          registry-url: ${{ needs.check.outputs.registry }}
+
+      - run: npm install -g npm@11.21.0 --ignore-scripts
 
       - name: Update next dist-tag
-        if: needs.check.outputs.tag == 'latest'
         run: |
-          PACKAGE_NAME=$(node -p "require('./package.json').name")
           if ! npm dist-tag add "$PACKAGE_NAME@$VERSION" next --registry "$REGISTRY"; then
             echo "::error::Failed to update the next tag. Run: npm dist-tag add $PACKAGE_NAME@$VERSION next"
             exit 1
           fi
 
-      - name: Summary
+  github-release:
+    needs: [check, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Tag release commit
         run: |
-          PACKAGE_NAME=$(node -p "require('./package.json').name")
-          echo "Published \`$PACKAGE_NAME@$VERSION\` on the \`$TAG\` tag: https://www.npmjs.com/package/$PACKAGE_NAME?activeTab=versions" >> "$GITHUB_STEP_SUMMARY"
+          if ! TAG_REF=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" --jq '.object.type + " " + .object.sha' 2>/dev/null); then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA" >/dev/null
+            echo "Tagged $GITHUB_SHA as v$VERSION"
+            exit 0
+          fi
+          read -r TAG_TYPE TAGGED_SHA <<< "$TAG_REF"
+          if [ "$TAG_TYPE" = "tag" ]; then
+            TAGGED_SHA=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$TAGGED_SHA" --jq .object.sha)
+          fi
+          if [ "$TAGGED_SHA" != "$GITHUB_SHA" ]; then
+            echo "::error::Tag v$VERSION already exists on $TAGGED_SHA, not $GITHUB_SHA"
+            exit 1
+          fi
+          echo "Tag v$VERSION already points at $GITHUB_SHA"
+
+      - name: Create GitHub release
+        if: needs.check.outputs.tag == 'latest'
+        run: |
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v$VERSION already exists"
+          else
+            gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --generate-notes --latest --verify-tag
+          fi
