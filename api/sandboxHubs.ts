@@ -2,8 +2,10 @@ import { http } from '../http/index.js';
 import { SANDBOX_TIMEOUT } from '../constants/api.js';
 import {
   SandboxPersonalAccessKey,
+  SandboxRecordSync,
   SandboxResponse,
   SandboxUsageLimitsResponse,
+  SandboxUseCase,
   V2Sandbox,
 } from '../types/Sandbox.js';
 import { HubSpotPromise } from '../types/Http.js';
@@ -49,11 +51,19 @@ export function createV2Sandbox(
   accountId: number,
   name: string,
   type: 'STANDARD' | 'DEVELOPER',
-  syncObjectRecords: boolean
+  syncObjectRecords: boolean,
+  useCases?: Array<SandboxUseCase | string>,
+  recordSync?: SandboxRecordSync
 ): HubSpotPromise<V2Sandbox> {
   return http.post<V2Sandbox>(accountId, {
     url: `${SANDBOX_API_PATH_V2}/sandboxes`,
-    data: { name, type, syncObjectRecords },
+    data: {
+      name,
+      type,
+      syncObjectRecords,
+      ...(useCases ? { useCases } : {}),
+      ...(recordSync ? recordSync : {}),
+    },
     timeout: SANDBOX_TIMEOUT,
   });
 }
