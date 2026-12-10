@@ -1,7 +1,11 @@
 import { OAuth2Manager } from '../models/OAuth2Manager.js';
 import { OAuthConfigAccount } from '../types/Accounts.js';
 import { logger } from './logger.js';
-import { updateConfigAccount } from '../config/index.js';
+import {
+  addConfigAccount,
+  getConfigAccountIfExists,
+  updateConfigAccount,
+} from '../config/index.js';
 import { i18n } from '../utils/lang.js';
 
 const i18nKey = 'lib.oauth';
@@ -28,6 +32,13 @@ export function getOauthManager(account: OAuthConfigAccount) {
 
 export function addOauthToAccountConfig(oauth: OAuth2Manager) {
   logger.log(i18n(`${i18nKey}.addOauthToAccountConfig.init`));
-  updateConfigAccount(oauth.account);
+
+  const existingAccount = getConfigAccountIfExists(oauth.account.accountId);
+  if (existingAccount) {
+    updateConfigAccount(oauth.account);
+  } else {
+    addConfigAccount(oauth.account);
+  }
+
   logger.success(i18n(`${i18nKey}.addOauthToAccountConfig.success`));
 }

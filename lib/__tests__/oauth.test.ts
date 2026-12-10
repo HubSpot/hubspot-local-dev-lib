@@ -6,7 +6,11 @@ vi.mock('../logger');
 vi.mock('../../errors');
 vi.mock('../../models/OAuth2Manager');
 
-import { updateConfigAccount } from '../../config/index.js';
+import {
+  addConfigAccount,
+  getConfigAccountIfExists,
+  updateConfigAccount,
+} from '../../config/index.js';
 import * as OAuth2ManagerModule from '../../models/OAuth2Manager.js';
 import { ENVIRONMENTS } from '../../constants/environments.js';
 import { AUTH_METHODS } from '../../constants/auth.js';
@@ -54,15 +58,33 @@ describe('lib/oauth', () => {
   });
 
   describe('addOauthToAccountConfig', () => {
-    it('should update the config', () => {
+    it('should update the config when the account already exists', () => {
+      vi.mocked(getConfigAccountIfExists).mockReturnValue(account);
       const oauthManager = new OAuth2Manager(account, () => null);
+
       addOauthToAccountConfig(oauthManager);
+
       expect(updateConfigAccount).toHaveBeenCalledTimes(1);
       expect(updateConfigAccount).toHaveBeenCalledWith(account);
+      expect(addConfigAccount).not.toHaveBeenCalled();
+    });
+
+    it('should add the account when it does not already exist', () => {
+      vi.mocked(getConfigAccountIfExists).mockReturnValue(undefined);
+      const oauthManager = new OAuth2Manager(account, () => null);
+
+      addOauthToAccountConfig(oauthManager);
+
+      expect(addConfigAccount).toHaveBeenCalledTimes(1);
+      expect(addConfigAccount).toHaveBeenCalledWith(account);
+      expect(updateConfigAccount).not.toHaveBeenCalled();
     });
 
     it('should log messages letting the user know the status of the operation', () => {
+      vi.mocked(getConfigAccountIfExists).mockReturnValue(account);
+
       addOauthToAccountConfig(new OAuth2Manager(account));
+
       expect(logger.log).toHaveBeenCalledTimes(1);
       expect(logger.log).toHaveBeenCalledWith('Updating configuration');
       expect(logger.success).toHaveBeenCalledTimes(1);
