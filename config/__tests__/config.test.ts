@@ -54,7 +54,6 @@ import {
   getLocalConfigDefaultFilePath,
   formatConfigForWrite,
 } from '../utils.js';
-import { getDefaultAccountOverrideAccountId } from '../defaultAccountOverride.js';
 import { getHsSettingsFileIfExists } from '../hsSettings.js';
 import {
   CONFIG_FLAGS,
@@ -68,15 +67,10 @@ import { i18n } from '../../utils/lang.js';
 vi.mock('../../lib/findup');
 vi.mock('../../lib/path');
 vi.mock('fs-extra');
-vi.mock('../defaultAccountOverride');
 vi.mock('../hsSettings');
 
 const mockFindup = findup as MockedFunction<typeof findup>;
 const mockFs = fs as Mocked<typeof fs>;
-const mockGetDefaultAccountOverrideAccountId =
-  getDefaultAccountOverrideAccountId as MockedFunction<
-    typeof getDefaultAccountOverrideAccountId
-  >;
 const mockGetHsSettingsFile = getHsSettingsFileIfExists as MockedFunction<
   typeof getHsSettingsFileIfExists
 >;
@@ -419,15 +413,6 @@ describe('config/index', () => {
       expect(() => getConfigDefaultAccount()).toThrow();
     });
 
-    it('returns the correct account when default account override is set', () => {
-      mockConfig({ accounts: [PAK_ACCOUNT, OAUTH_ACCOUNT] });
-      mockGetDefaultAccountOverrideAccountId.mockReturnValueOnce(
-        OAUTH_ACCOUNT.accountId
-      );
-
-      expect(getConfigDefaultAccount()).toEqual(OAUTH_ACCOUNT);
-    });
-
     it('returns the .hs/settings.json default when present', () => {
       mockConfig({
         ...CONFIG,
@@ -452,21 +437,6 @@ describe('config/index', () => {
       });
 
       expect(getConfigDefaultAccount()).toEqual(API_KEY_ACCOUNT);
-      expect(mockGetDefaultAccountOverrideAccountId).not.toHaveBeenCalled();
-    });
-
-    it('falls back to .hsaccount when no .hs/settings.json exists', () => {
-      mockConfig({
-        ...CONFIG,
-        accounts: [PAK_ACCOUNT, OAUTH_ACCOUNT],
-      });
-      mockGetHsSettingsFile.mockReturnValueOnce(null);
-      mockGetDefaultAccountOverrideAccountId.mockReturnValueOnce(
-        OAUTH_ACCOUNT.accountId
-      );
-
-      expect(getConfigDefaultAccount()).toEqual(OAUTH_ACCOUNT);
-      expect(mockGetDefaultAccountOverrideAccountId).toHaveBeenCalled();
     });
   });
 
@@ -507,7 +477,6 @@ describe('config/index', () => {
       });
 
       expect(getConfigDefaultAccountIfExists()).toEqual(API_KEY_ACCOUNT);
-      expect(mockGetDefaultAccountOverrideAccountId).not.toHaveBeenCalled();
     });
 
     it('returns undefined when .hs/settings.json default account is not in config', () => {
