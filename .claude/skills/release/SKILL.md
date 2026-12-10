@@ -28,6 +28,7 @@ Always pass `-y` so the script doesn't prompt.
 - `release` and `beta-release` must be run from an up-to-date `main`.
 - `experimental-release` must be run from a feature branch that is pushed, with local HEAD matching the remote. It takes no increment. The version is `<current latest>-experimental.N`, where N is one more than the highest already published for that `latest`.
 - None of these need an npm login. You only need the `gh` CLI logged in.
+- `release`/`beta-release` accept `-g, --gh-account <login>` to open the PR as that `gh` account instead of whichever one is active, skipping the account prompt entirely (including non-interactively, which this skill always is because of `-y`). The named account must already be logged in (`gh auth status`).
 
 ## Mapping a request to a command
 
@@ -67,5 +68,7 @@ Examples:
 ## If it fails
 
 The script prints an actionable error and returns you to your original branch. Relay the error to the user rather than retrying with `--skipBranchValidation` or `--skipVersionCheck`. Those flags exist for humans recovering from a broken release.
+
+If the script says the active `gh` account can't access the repository, tell the user. The simplest fix is re-running `release`/`beta-release` with `-g <account>` naming one that's logged in and has access — ask the user which account to use rather than picking one yourself. Otherwise they can switch accounts with `gh auth switch`, or ask you to re-run the command with `GH_TOKEN=$(gh auth token --user <account>)`. Don't switch accounts, or choose a `-g` account, yourself.
 
 If a workflow's publish step fails with `ENEEDAUTH`, or with a 404 from the OIDC token exchange, the npm trusted publisher for that workflow is missing or expired. Only the user can fix it, on npmjs.com under the package's Trusted publishing settings. Don't suggest `npm login` or an npm token.

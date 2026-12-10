@@ -86,6 +86,7 @@ export const STATE_FLAGS = {
     'cliVersionDeprecationWarningLastShownAt',
   CLI_VERSION_END_OF_LIFE_WARNING_LAST_SHOWN_AT:
     'cliVersionEndOfLifeWarningLastShownAt',
+  CONFIG_MIGRATION_NUDGE_LAST_SHOWN_AT: 'configMigrationNudgeLastShownAt',
 } as const;
 
 export const CONFIG_FLAGS = {

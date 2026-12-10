@@ -238,10 +238,10 @@
     "@eslint/core" "^0.17.0"
     levn "^0.4.1"
 
-"@hubspot/npm-scripts@^0.4.4":
-  version "0.4.4"
-  resolved "https://registry.yarnpkg.com/@hubspot/npm-scripts/-/npm-scripts-0.4.4.tgz#9dafd11907ca1b20418440092204c41481b4b3c0"
-  integrity sha512-q4bCXd/yByjrm3+Rd1B+H1baIa60wqku4voLg5SpoeJSsuaQHcGy5n9hPEUEgK0fpzAEtTZdq41o3mnqDNgwtw==
+"@hubspot/npm-scripts@^0.4.5":
+  version "0.4.5"
+  resolved "https://registry.yarnpkg.com/@hubspot/npm-scripts/-/npm-scripts-0.4.5.tgz#dcd653f11e36287cc57a839f872d33c52369e82e"
+  integrity sha512-vBJNtnxEkJzpK5xA1FG1u7+XCUiDl/Ae1/IaZrXnM+cTYdNp1W9sB0SthO4D7RMZnJAp3/rMfi6JSXAA/xqyJA==
   dependencies:
     "@inquirer/prompts" "^7.8.6"
     chalk "^5.6.2"

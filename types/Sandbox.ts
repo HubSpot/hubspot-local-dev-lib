@@ -206,3 +206,18 @@ export type SandboxPersonalAccessKey = {
     oauthAccessToken: string;
   };
 };
+
+export type SandboxUseCase =
+  | 'DEPLOYING_ASSETS'
+  | 'TESTING_INTEGRATIONS'
+  | 'USER_ACCEPTANCE_TESTING'
+  | 'TRAINING_USERS'
+  | 'TESTING_BETAS_AND_FEATURES'
+  | 'TESTING_AGENTS'
+  | 'EXPLORING_SANDBOXES';
+
+export type SandboxRecordSync = {
+  selectedObjectTypeId: string;
+  selectedRecordCount: number;
+  includeAssociatedRecords?: boolean;
+};

@@ -285,6 +285,31 @@ describe('config/state', () => {
       expect(result).toBe(cliVersionEndOfLifeWarningLastShownAt);
     });
 
+    it('returns default value for config migration nudge last shown', () => {
+      existsSyncSpy.mockReturnValue(false);
+
+      expect(
+        getStateValue(STATE_FLAGS.CONFIG_MIGRATION_NUDGE_LAST_SHOWN_AT)
+      ).toBeUndefined();
+    });
+
+    it('returns config migration nudge last shown from state file', () => {
+      const configMigrationNudgeLastShownAt = '2026-06-16T20:59:14.493Z';
+      existsSyncSpy.mockReturnValue(true);
+      readFileSyncSpy.mockReturnValue(
+        JSON.stringify({
+          mcpTotalToolCalls: 0,
+          configMigrationNudgeLastShownAt,
+        })
+      );
+
+      const result = getStateValue(
+        STATE_FLAGS.CONFIG_MIGRATION_NUDGE_LAST_SHOWN_AT
+      );
+
+      expect(result).toBe(configMigrationNudgeLastShownAt);
+    });
+
     it('returns default state when JSON parses to an array', () => {
       existsSyncSpy.mockReturnValue(true);
       readFileSyncSpy.mockReturnValue(JSON.stringify([1, 2, 3]));
@@ -503,6 +528,27 @@ describe('config/state', () => {
       );
 
       expect(result).toBe(cliVersionEndOfLifeWarningLastShownAt);
+    });
+
+    it('round trips config migration nudge last shown', () => {
+      const configMigrationNudgeLastShownAt = '2026-06-16T20:59:14.493Z';
+      existsSyncSpy.mockReturnValue(false);
+      writeFileSyncSpy.mockImplementation(() => undefined);
+
+      setStateValue(
+        STATE_FLAGS.CONFIG_MIGRATION_NUDGE_LAST_SHOWN_AT,
+        configMigrationNudgeLastShownAt
+      );
+
+      const written = writeFileSyncSpy.mock.calls[0][1];
+      existsSyncSpy.mockReturnValue(true);
+      readFileSyncSpy.mockReturnValue(written);
+
+      const result = getStateValue(
+        STATE_FLAGS.CONFIG_MIGRATION_NUDGE_LAST_SHOWN_AT
+      );
+
+      expect(result).toBe(configMigrationNudgeLastShownAt);
     });
 
     it('drops unknown keys when writing state', () => {
