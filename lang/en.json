@@ -330,12 +330,6 @@
         "invalidAuthType": "Auth type is invalid. Use HUBSPOT_CLIENT_ID, HUBSPOT_CLIENT_SECRET, and HUBSPOT_REFRESH_TOKEN to authenticate with Oauth2, HUBSPOT_PERSONAL_ACCESS_KEY to authenticate with Personal Access Key, API_KEY to authenticate with API Key, or HUBSPOT_ACCESS_TOKEN to authenticate with a pre-issued Access Token."
       }
     },
-    "defaultAccountOverride": {
-      "getDefaultAccountOverrideAccountId": {
-        "errorHeader": "Error in {{ hsAccountFile }}",
-        "readFileError": "Error reading account override file."
-      }
-    },
     "updateAllowUsageTracking": {
       "invalidInput": "Unable to update allowUsageTracking. The value {{ isAllowed }} is invalid. The value must be a boolean."
     },
