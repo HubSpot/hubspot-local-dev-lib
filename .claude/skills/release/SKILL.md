@@ -72,3 +72,5 @@ The script prints an actionable error and returns you to your original branch. R
 If the script says the active `gh` account can't access the repository, tell the user. The simplest fix is re-running `release`/`beta-release` with `-g <account>` naming one that's logged in and has access — ask the user which account to use rather than picking one yourself. Otherwise they can switch accounts with `gh auth switch`, or ask you to re-run the command with `GH_TOKEN=$(gh auth token --user <account>)`. Don't switch accounts, or choose a `-g` account, yourself.
 
 If a workflow's publish step fails with `ENEEDAUTH`, or with a 404 from the OIDC token exchange, the npm trusted publisher for that workflow is missing or expired. Only the user can fix it, on npmjs.com under the package's Trusted publishing settings. Don't suggest `npm login` or an npm token.
+
+If a `Release` run fails after its publish job succeeded, tell the user to use **Re-run failed jobs** on that run. **Re-run all jobs** or a new run skips everything because the version is already on npm. The manual steps are in `PUBLISHING.md` under "If a Release Fails After Publishing".
