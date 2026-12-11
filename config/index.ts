@@ -33,7 +33,6 @@ import {
 import { CMS_PUBLISH_MODE } from '../constants/files.js';
 import { Environment } from '../types/Accounts.js';
 import { i18n } from '../utils/lang.js';
-import { getDefaultAccountOverrideAccountId } from './defaultAccountOverride.js';
 import { getValidEnv } from '../lib/environment.js';
 import { HubSpotConfigError } from '../models/HubSpotConfigError.js';
 import { HUBSPOT_CONFIG_ERROR_TYPES } from '../constants/config.js';
@@ -269,14 +268,6 @@ export function getConfigDefaultAccount(): HubSpotConfigAccount {
   const hsSettingsFile = getHsSettingsFileIfExists();
   if (hsSettingsFile && hsSettingsFile.localDefaultAccount) {
     defaultAccountToUse = hsSettingsFile.localDefaultAccount;
-  } else {
-    const currentConfigPath = getConfigFilePath();
-    const globalConfigPath = getGlobalConfigFilePath();
-    if (currentConfigPath === globalConfigPath && globalConfigFileExists()) {
-      const defaultAccountOverrideAccountId =
-        getDefaultAccountOverrideAccountId(accounts);
-      defaultAccountToUse = defaultAccountOverrideAccountId || defaultAccount;
-    }
   }
 
   if (!defaultAccountToUse) {
@@ -314,14 +305,6 @@ export function getConfigDefaultAccountIfExists():
   const hsSettingsFile = getHsSettingsFileIfExists();
   if (hsSettingsFile && hsSettingsFile.localDefaultAccount) {
     defaultAccountToUse = hsSettingsFile.localDefaultAccount;
-  } else {
-    const currentConfigPath = getConfigFilePath();
-    const globalConfigPath = getGlobalConfigFilePath();
-    if (currentConfigPath === globalConfigPath && globalConfigFileExists()) {
-      const defaultAccountOverrideAccountId =
-        getDefaultAccountOverrideAccountId(accounts);
-      defaultAccountToUse = defaultAccountOverrideAccountId || defaultAccount;
-    }
   }
 
   if (!defaultAccountToUse) {
