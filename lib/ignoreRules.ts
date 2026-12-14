@@ -72,10 +72,6 @@ export function shouldIgnoreFile(
   isInProject = false,
   rootDir?: string
 ): boolean {
-  if (file === '.') {
-    return false;
-  }
-
   loadIgnoreConfig(isInProject);
   const relativePath = getRelativePath(file, rootDir);
 
