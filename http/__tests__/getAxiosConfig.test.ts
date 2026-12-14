@@ -24,6 +24,17 @@ const getConfig = __getConfig as MockedFunction<typeof __getConfig>;
 const url = 'https://app.hubspot.com';
 
 describe('http/getAxiosConfig', () => {
+  const originalEnv = process.env;
+
+  beforeEach(() => {
+    process.env = { ...originalEnv };
+    delete process.env.HUBAPI_DOMAIN_OVERRIDE;
+  });
+
+  afterAll(() => {
+    process.env = originalEnv;
+  });
+
   it('constructs baseURL as expected based on environment', () => {
     getConfig.mockReturnValue({
       accounts: [],
@@ -225,6 +236,7 @@ describe('getAxiosConfig proxy agents', () => {
     delete process.env.all_proxy;
     delete process.env.NO_PROXY;
     delete process.env.no_proxy;
+    delete process.env.HUBAPI_DOMAIN_OVERRIDE;
     getConfig.mockReturnValue({ accounts: [] });
   });
 
