@@ -43,7 +43,6 @@ describe('lib/urls', () => {
 
     beforeEach(() => {
       process.env = { ...OLD_ENV };
-      delete process.env.HUBAPI_DOMAIN_OVERRIDE;
     });
 
     afterAll(() => {

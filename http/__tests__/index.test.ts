@@ -70,15 +70,7 @@ fs.createWriteStream = vi.fn().mockReturnValue({
 });
 
 describe('http/index', () => {
-  const originalEnv = process.env;
-
-  beforeEach(() => {
-    process.env = { ...originalEnv };
-    delete process.env.HUBAPI_DOMAIN_OVERRIDE;
-  });
-
   afterEach(() => {
-    process.env = originalEnv;
     getConfig.mockReset();
     getConfigAccountById.mockReset();
   });
