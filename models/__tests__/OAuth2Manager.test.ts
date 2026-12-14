@@ -39,6 +39,17 @@ const oauthAccount: HubSpotConfigAccount = {
 };
 
 describe('models/Oauth2Manager', () => {
+  const originalEnv = process.env;
+
+  beforeEach(() => {
+    process.env = { ...originalEnv };
+    delete process.env.HUBAPI_DOMAIN_OVERRIDE;
+  });
+
+  afterAll(() => {
+    process.env = originalEnv;
+  });
+
   describe('constructor()', () => {
     it('initializes', async () => {
       const oauthManager = new OAuth2Manager(oauthAccount, () => undefined);

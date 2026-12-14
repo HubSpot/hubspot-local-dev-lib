@@ -59,7 +59,6 @@
     "./errors/*": "./errors/*.js",
     "./http": "./http/index.js",
     "./http/*": "./http/*.js",
-    "./config/defaultAccountOverride": "./config/defaultAccountOverride.js",
     "./config/migrate": "./config/migrate.js",
     "./config/state": "./config/state.js",
     "./config/hsSettings": "./config/hsSettings.js",
@@ -96,6 +95,6 @@
     "unzipper": "0.12.5"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22"
   }
 }
