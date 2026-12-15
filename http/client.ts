@@ -4,7 +4,7 @@ import { logger } from '../lib/logger.js';
 import * as util from 'util';
 import {
   LOCALDEVAUTH_ACCESS_TOKEN_PATH,
-  FIREALARM_API_AUTH_PATH,
+  FIREALARM_GET_ALARMS_PATH,
   CMS_CLI_USAGE_PATH,
   VSCODE_USAGE_PATH,
 } from '../constants/endpoints.js';
@@ -19,7 +19,7 @@ const IGNORE_URLS_NETWORK_DEBUG = [
   LOCALDEVAUTH_ACCESS_TOKEN_PATH,
   CMS_CLI_USAGE_PATH,
   VSCODE_USAGE_PATH,
-  FIREALARM_API_AUTH_PATH,
+  FIREALARM_GET_ALARMS_PATH,
 ];
 
 function logRequest(response: AxiosResponse) {
